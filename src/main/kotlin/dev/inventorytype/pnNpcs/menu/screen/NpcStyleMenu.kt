@@ -57,7 +57,7 @@ class NpcStyleMenu(
                 }
             }
         } else {
-            builder.button(22, kit.item(Material.ARMOR_STAND, "gui.style.armor-only")) {
+            builder.button(22, kit.item(Material.ARMOR_STAND, "gui.style.make-stand")) {
                 NpcTypes.byName("armor_stand")?.let { stand ->
                     npcs.replace(npc.copy(type = stand, flags = npc.flags + NpcFlag.ARMS))
                 }

@@ -39,6 +39,7 @@ class BukkitPlugin : JavaPlugin() {
 
     private var libraryReady = false
     private var library: PnLibraryLink? = null
+    private val stats = PnLibraryLink.Stats()
     private var viewers: NpcViewers? = null
     private var clicks: NpcClicks? = null
     private var looks: NpcLooks? = null
@@ -61,7 +62,7 @@ class BukkitPlugin : JavaPlugin() {
             return
         }
         val link = try {
-            PnLibraryLink.connect(this)
+            PnLibraryLink.connect(this, stats)
         } catch (failure: Throwable) {
             logger.log(Level.SEVERE, "Не удалось подключиться к pnLibrary", failure)
             server.pluginManager.disablePlugin(this)
@@ -71,10 +72,15 @@ class BukkitPlugin : JavaPlugin() {
 
         val file = NpcFile(File(dataFolder, "npcs.yml"), logger)
         val npcs = Npcs()
+        stats.npcCount = { npcs.all().size }
+        stats.withActions = { npcs.all().count { it.actions.isNotEmpty() } }
+        stats.withShop = { npcs.all().count { it.shop.enabled } }
+        stats.commonType = { npcs.all().groupingBy { it.type }.eachCount().maxByOrNull { it.value }?.key?.name?.toString() ?: "none" }
         file.load().forEach { npcs.add(it) }
 
         val settingsConfig = link.module.configs.yaml("settings.yml", NpcSettings::class.java, Supplier { NpcSettings() })
         val settings = settingsConfig.loadValue()
+        stats.consoleActions = { settings.allowConsoleActions }
         val textsConfig = link.module.configs.yaml("texts.yml", TextsFile::class.java, Supplier { TextsFile() })
         textsConfig.loadValue()
         val texts = Texts(textsConfig)
@@ -126,7 +132,7 @@ class BukkitPlugin : JavaPlugin() {
             it.setExecutor(command)
             it.tabCompleter = command
         }
-        logger.info("Загружено NPC: ${npcs.all().size}")
+        link.started(npcs.all().size, PacketEvents.getAPI().version.toString(), settings.allowConsoleActions)
     }
 
     override fun onDisable() {

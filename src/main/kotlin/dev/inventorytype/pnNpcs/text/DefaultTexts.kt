@@ -273,7 +273,7 @@ internal object DefaultTexts {
             "pose" to tile("Поза", listOf("Стоит, плывёт, спит, летит, крутится", "Приседание есть во внешности"), "{pose}", listOf(hint("ЛКМ", "Следующая"), hint("ПКМ", "Предыдущая"))),
             "limb" to tile("{part}", listOf("Только у стойки для брони", "Углы по осям X Y Z: {angle}"), null, listOf(hint("ЛКМ", "X +{step}°"), hint("ПКМ", "X -{step}°"), hint("Shift+ЛКМ", "Y +{step}°"), hint("Shift+ПКМ", "Y -{step}°"), hint("Колёсико", "Z +{step}°"), hint("Q", "Сбросить", RED))),
             "preset" to tile("Поза: {preset}", listOf("Готовая поза для стойки"), null, listOf(hint("ЛКМ", "Применить"))),
-            "armor-only" to tile("Руки и ноги", listOf("Крутить и «отрывать» их можно только", "у стойки для брони: у игрока и жителя", "клиент этого не позволяет"), null, listOf(hint("ЛКМ", "Превратить NPC в стойку", GOOD))),
+            "make-stand" to tile("Руки и ноги", listOf("Крутить и «отрывать» их можно только", "у стойки для брони: у игрока и жителя", "клиент этого не позволяет"), null, listOf(hint("ЛКМ", "Превратить NPC в стойку", GOOD))),
             "poses" to section("STANDING" to "стоит", "SWIMMING" to "плывёт", "SLEEPING" to "спит", "FALL_FLYING" to "летит", "SPIN_ATTACK" to "крутится"),
             "limbs" to section("HEAD" to "Голова", "BODY" to "Тело", "LEFT_ARM" to "Левая рука", "RIGHT_ARM" to "Правая рука", "LEFT_LEG" to "Левая нога", "RIGHT_LEG" to "Правая нога"),
             "presets" to section("RESET" to "обычная", "WAVE" to "машет", "ZOMBIE" to "зомби", "SIT" to "сидит", "DANCE" to "танцует", "TORN_OFF" to "оторваны"),
