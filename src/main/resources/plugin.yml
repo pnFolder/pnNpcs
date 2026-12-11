@@ -1,0 +1,20 @@
+name: pnNpcs
+version: '${version}'
+
+main: dev.inventorytype.pnNpcs.BukkitPlugin
+api-version: '1.16'
+load: POSTWORLD
+depend: [ packetevents ]
+
+authors: [ inventorytype ]
+website: https://discord.gg/Ay6byVT8X2
+softdepend: [pnLibrary]
+commands:
+  npc:
+    description: Управление NPC
+    usage: /npc [menu|create|remove|list|near|info|pos|flag|look|vis|shop|action|...]
+    permission: pnnpcs.admin
+permissions:
+  pnnpcs.admin:
+    description: Управление NPC
+    default: op
