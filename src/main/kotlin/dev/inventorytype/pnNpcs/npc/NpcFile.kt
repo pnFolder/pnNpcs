@@ -12,6 +12,7 @@ import dev.inventorytype.pnNpcs.model.NpcPose
 import dev.inventorytype.pnNpcs.model.NpcStyle
 import dev.inventorytype.pnNpcs.model.LookMode
 import dev.inventorytype.pnNpcs.model.NpcFlag
+import dev.inventorytype.pnNpcs.model.NpcHologram
 import dev.inventorytype.pnNpcs.model.NpcLook
 import dev.inventorytype.pnNpcs.model.NpcVisibility
 import dev.inventorytype.pnNpcs.model.NpcSlot
@@ -71,6 +72,7 @@ class NpcFile(private val file: File, private val logger: Logger) {
             owner = s.getString("owner"),
             equipment = readEquipment(s),
             actions = s.getMapList("actions").mapNotNull { readAction(it) },
+            hologram = NpcHologram(s.getStringList("hologram.lines"), s.getDouble("hologram.offset")),
         )
     }
 
@@ -197,6 +199,10 @@ class NpcFile(private val file: File, private val logger: Logger) {
         npc.style.limbs.forEach { (limb, a) -> yaml.set("$path.style.limbs.${limb.name}", listOf(a.x, a.y, a.z)) }
         npc.equipment.forEach { (slot, item) -> yaml.set("$path.equipment.${slot.name}", item) }
         yaml.set("$path.permission", npc.permission)
+        if (!npc.hologram.isEmpty) {
+            yaml.set("$path.hologram.lines", npc.hologram.lines)
+            if (npc.hologram.offset != 0.0) yaml.set("$path.hologram.offset", npc.hologram.offset)
+        }
         yaml.set("$path.actions", npc.actions.map { actionMap(it) })
         npc.skin?.let {
             yaml.set("$path.skin.value", it.value)

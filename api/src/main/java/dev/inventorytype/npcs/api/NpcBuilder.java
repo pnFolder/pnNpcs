@@ -31,6 +31,9 @@ public interface NpcBuilder {
 
     NpcBuilder description(String... lines);
 
+    /** Голограмма над NPC: строки сверху вниз, цвета {@code &a} и {@code &#RRGGBB}. */
+    NpcBuilder hologram(String... lines);
+
     NpcBuilder flag(NpcFlag flag, boolean enabled);
 
     NpcBuilder glowColor(ChatColor color);

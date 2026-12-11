@@ -3,6 +3,29 @@
   "product": "pnnpcs",
   "releases": [
     {
+      "version": "1.0.1",
+      "channel": "stable",
+      "description": "Голограмма над NPC: несколько строк с цветами, команда и меню.",
+      "changelogUrl": "https://github.com/pnFolder/pnNpcs/blob/main/.pnlibrary/changelogs/1.0.1.md",
+      "publishedAt": "2026-12-11T21:00:00Z",
+      "api": {
+        "minimum": 3,
+        "maximum": 3
+      },
+      "artifacts": [
+        {
+          "file": "pnNpcs-1.0.1.jar",
+          "platform": "BUKKIT",
+          "java": {
+            "minimum": 8
+          },
+          "url": "https://github.com/pnFolder/pnNpcs/releases/download/v1.0.1/pnNpcs-1.0.1.jar",
+          "sha256": "97cc7003584e2f2bbbe953a2a925308a19d822ba5d490ff8b2bd3eab251c0dfa",
+          "size": 2889565
+        }
+      ]
+    },
+    {
       "version": "1.0.0",
       "channel": "stable",
       "description": "Первый выпуск: NPC-игроки, жители, мобы и стойки, меню, торговля, действия по клику, Java API.",

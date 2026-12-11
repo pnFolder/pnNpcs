@@ -43,6 +43,7 @@ class NpcCommand(
     private val audience = AudienceCommands(context)
     private val shop = ShopCommands(context)
     private val click = ClickCommands(context)
+    private val hologram = HologramCommands(context)
 
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<String>): Boolean {
         if (args.isEmpty()) {
@@ -78,6 +79,7 @@ class NpcCommand(
             "set" -> withNpc(sender, args) { appearance.set(sender, it, args) }
             "equip" -> withNpc(sender, args) { appearance.equip(sender, it, args) }
             "clone" -> withNpc(sender, args) { npc -> (sender as? Player)?.let { players.clone(it, npc, args.getOrNull(2)) } ?: texts.send(sender, "only-player") }
+            "hologram", "holo" -> withNpc(sender, args) { hologram.hologram(sender, it, args) }
             "perm" -> withNpc(sender, args) { click.perm(sender, it, args) }
             "action" -> withNpc(sender, args) { click.action(sender, it, args) }
             "reload" -> { reload(); texts.send(sender, "reloaded") }
@@ -126,6 +128,7 @@ class NpcCommand(
     private fun thirdArgument(sub: String?, args: Array<String>): List<String> = when (sub) {
         "type", "create" -> NpcTypes.names()
         "action" -> listOf("add", "list", "remove", "set")
+        "hologram", "holo" -> listOf("add", "insert", "set", "remove", "clear", "list", "offset")
         "shop" -> listOf("on", "off", "list", "clear", "add", "remove", "title", "template", "copy", "open")
         "glow" -> GlowColor.values().map { it.key } + "off"
         "pose" -> NpcPose.values().map { it.name.lowercase() }
@@ -160,11 +163,11 @@ class NpcCommand(
     private companion object {
         val SUBCOMMANDS = listOf(
             "menu", "create", "remove", "list", "near", "editmode", "info", "move", "tp", "rename", "skin", "type", "types",
-            "desc", "look", "vis", "shop", "glow", "pose", "limb", "preset", "pos", "face", "flag", "set", "equip", "clone", "perm", "action", "reload",
+            "desc", "look", "vis", "shop", "glow", "pose", "limb", "preset", "pos", "face", "flag", "set", "equip", "clone", "perm", "action", "hologram", "reload",
         )
         val NEEDS_NPC = setOf(
             "remove", "info", "move", "tp", "rename", "skin", "type", "desc", "look", "vis", "shop", "glow", "pose", "limb", "preset", "pos", "face", "flag",
-            "set", "equip", "clone", "perm", "action",
+            "set", "equip", "clone", "perm", "action", "hologram", "holo",
         )
     }
 }

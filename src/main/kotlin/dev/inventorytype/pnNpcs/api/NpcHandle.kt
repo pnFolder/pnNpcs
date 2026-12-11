@@ -21,6 +21,7 @@ import dev.inventorytype.pnNpcs.model.LookMode
 import dev.inventorytype.pnNpcs.model.NpcAction
 import dev.inventorytype.pnNpcs.model.NpcActionType
 import dev.inventorytype.pnNpcs.model.NpcFlag
+import dev.inventorytype.pnNpcs.model.NpcHologram
 import dev.inventorytype.pnNpcs.model.NpcModel
 import dev.inventorytype.pnNpcs.model.NpcPose
 import dev.inventorytype.pnNpcs.model.NpcSkin
@@ -114,6 +115,12 @@ private val data = core.data
     override fun getDisplayName(): String? = model()?.displayName
     override fun getDescription(): List<String> = model()?.description ?: emptyList()
     override fun setDescription(lines: List<String>) = update { it.copy(description = lines.toList()) }
+    override fun getHologram(): List<String> = model()?.hologram?.lines ?: emptyList()
+    override fun setHologram(lines: List<String>) = update { it.copy(hologram = it.hologram.copy(lines = lines.take(NpcHologram.MAX_LINES))) }
+    override fun getHologramOffset(): Double = model()?.hologram?.offset ?: 0.0
+    override fun setHologramOffset(offset: Double) = update {
+        it.copy(hologram = it.hologram.copy(offset = offset.coerceIn(-NpcHologram.MAX_OFFSET, NpcHologram.MAX_OFFSET)))
+    }
 
     override fun setGlowColor(color: ChatColor?) = update {
         val glow = color?.let { c -> GlowColor.byName(c.name) }

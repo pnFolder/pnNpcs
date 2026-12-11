@@ -54,6 +54,7 @@ private val npcs = core.npcs
     override fun skin(texture: String, signature: String) = step { it.setSkin(texture, signature) }
     override fun displayName(name: String?) = step { it.displayName = name }
     override fun description(vararg lines: String) = step { it.description = lines.toList() }
+    override fun hologram(vararg lines: String) = step { it.hologram = lines.toList() }
     override fun flag(flag: ApiFlag, enabled: Boolean) = step { it.setFlag(flag, enabled) }
     override fun glowColor(color: ChatColor?) = step { it.glowColor = color }
     override fun pose(pose: ApiPose) = step { it.pose = pose }

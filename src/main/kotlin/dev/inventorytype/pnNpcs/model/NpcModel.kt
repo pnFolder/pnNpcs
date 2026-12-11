@@ -32,6 +32,7 @@ data class NpcModel(
     val persistent: Boolean = true,
     val equipment: Map<NpcSlot, ItemStack> = emptyMap(),
     val actions: List<NpcAction> = emptyList(),
+    val hologram: NpcHologram = NpcHologram(),
 ) {
 
     fun has(flag: NpcFlag): Boolean = flag in flags

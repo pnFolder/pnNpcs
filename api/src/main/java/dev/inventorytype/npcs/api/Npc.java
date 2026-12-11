@@ -86,6 +86,19 @@ public interface Npc {
 
     void setDescription(List<String> lines);
 
+    /**
+     * Голограмма над NPC: строки текста с цветами ({@code &a}, {@code &#RRGGBB}), сверху вниз. {@code {player}}
+     * заменяется на ник того, кто смотрит. Пустая строка делает отступ.
+     */
+    List<String> getHologram();
+
+    void setHologram(List<String> lines);
+
+    /** Смещение голограммы по высоте в блоках (от -5 до 5), 0 по умолчанию. */
+    double getHologramOffset();
+
+    void setHologramOffset(double offset);
+
     /** Цвет контура свечения. Включает свечение. {@code null} убирает цвет. */
     void setGlowColor(ChatColor color);
 

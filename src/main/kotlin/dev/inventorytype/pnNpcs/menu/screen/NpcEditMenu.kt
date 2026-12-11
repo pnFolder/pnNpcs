@@ -47,6 +47,7 @@ class NpcEditMenu(
         builder.button(21, kit.item(Material.PLAYER_HEAD, "gui.edit.look", *v)) { screens().look.open(player, npcId) }
         builder.button(22, kit.item(Material.LEATHER_CHESTPLATE, "gui.edit.style", *v)) { screens().style.open(player, npcId) }
         builder.button(25, kit.item(Material.EMERALD, "gui.edit.shop", *v)) { screens().shop.open(player, npcId) }
+        builder.button(28, kit.item(Material.OAK_SIGN, "gui.edit.hologram", *v)) { screens().hologram.open(player, npcId) }
         builder.button(23, kit.item(Material.ENDER_PEARL, "gui.edit.teleport", *v)) { players.teleport(player, npc) }
         builder.button(24, kit.item(Material.WRITABLE_BOOK, "gui.edit.clone", *v)) {
             players.clone(player, npc)?.let { copy -> open(player, copy.npcId) }
@@ -64,7 +65,7 @@ class NpcEditMenu(
         "skin" to kit.texts.raw(if (npc.skin != null) "gui.values.skin-yes" else "gui.values.none"),
         "visible" to kit.texts.raw(if (npc.has(NpcFlag.VISIBLE)) "gui.values.yes" else "gui.values.no"),
         "shop" to (npc.shop.trades.count { it.complete }.toString() + if (npc.shop.enabled) "" else " (выкл)"), "style" to (npc.style.glow?.name?.lowercase() ?: kit.texts.raw("gui.values.none")), "visibility" to summaries.visibility(npc), "look" to summaries.look(npc),
-        "equipment" to npc.equipment.size.toString(),
+        "equipment" to npc.equipment.size.toString(), "hologram" to npc.hologram.lines.size.toString(),
         "actions" to (npc.actions.size + npc.description.size).toString(),
     )
 

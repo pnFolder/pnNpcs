@@ -10,6 +10,7 @@ import dev.inventorytype.pnNpcs.menu.screen.NpcBehaviorMenu
 import dev.inventorytype.pnNpcs.menu.screen.NpcEditMenu
 import dev.inventorytype.pnNpcs.menu.screen.NpcEquipmentMenu
 import dev.inventorytype.pnNpcs.menu.screen.NpcFlagsMenu
+import dev.inventorytype.pnNpcs.menu.screen.NpcHologramMenu
 import dev.inventorytype.pnNpcs.menu.screen.NpcListMenu
 import dev.inventorytype.pnNpcs.menu.screen.NpcLookMenu
 import dev.inventorytype.pnNpcs.menu.screen.NpcPositionMenu
@@ -51,6 +52,7 @@ class NpcMenus(
     val shop: NpcShopMenu by lazy { NpcShopMenu(kit, npcs, input, screens) }
     val trade: NpcTradeMenu by lazy { NpcTradeMenu(kit, npcs, screens) }
     val actions: NpcActionsMenu by lazy { NpcActionsMenu(kit, npcs, input, screens) }
+    val hologram: NpcHologramMenu by lazy { NpcHologramMenu(kit, npcs, input, screens) }
     val confirm: ConfirmMenu by lazy { ConfirmMenu(kit, npcs) { list.open(it) } }
 
     fun open(player: Player) = list.open(player)

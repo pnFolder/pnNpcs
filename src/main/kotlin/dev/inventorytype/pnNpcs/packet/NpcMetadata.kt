@@ -23,6 +23,7 @@ object NpcMetadata {
     private const val INVISIBLE = 0x20
     private const val GLOWING = 0x40
     private const val ALL_SKIN_LAYERS: Byte = 0x7F
+    private const val MARKER = 0x10
 
     fun build(npc: NpcModel, version: ClientVersion): List<EntityData<*>> {
         val data = mutableListOf<EntityData<*>>()
@@ -41,6 +42,18 @@ object NpcMetadata {
             data.add(EntityData(skinLayersIndex(version), EntityDataTypes.BYTE, ALL_SKIN_LAYERS))
         }
         return data
+    }
+
+    /** Метаданные одной строки голограммы: невидимая стойка-маркер с именем. */
+    fun hologramLine(text: String, version: ClientVersion): List<EntityData<*>> {
+        val flags = if (version.isOlderThan(ClientVersion.V_1_17)) 14 else 15
+        return listOf(
+            EntityData(0, EntityDataTypes.BYTE, INVISIBLE.toByte()),
+            EntityData(2, EntityDataTypes.OPTIONAL_ADV_COMPONENT, Optional.of(LegacyComponentSerializer.legacySection().deserialize(Colors.color(text)))),
+            EntityData(3, EntityDataTypes.BOOLEAN, text.isNotBlank()),
+            EntityData(5, EntityDataTypes.BOOLEAN, true),
+            EntityData(flags, EntityDataTypes.BYTE, MARKER.toByte()),
+        )
     }
 
     private fun poseOf(npc: NpcModel): EntityPose? = when (npc.style.pose) {

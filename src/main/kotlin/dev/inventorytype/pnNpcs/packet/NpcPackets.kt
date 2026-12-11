@@ -50,6 +50,45 @@ class NpcPackets(private val plugin: JavaPlugin, private val settings: NpcSettin
 
     fun forget(npcId: UUID) {
         entityIds.remove(npcId)
+        hologramIds.remove(npcId)
+        hologramLayout.remove(npcId)
+    }
+
+    // Номера сущностей строк голограммы: список только растёт, поэтому при смене числа строк
+    // старые номера всё равно известны и убираются у тех, кто их видел.
+    private val hologramIds = ConcurrentHashMap<UUID, MutableList<Int>>()
+    // Высота каждой строки над NPC, чтобы двигать голограмму вместе с ним при падении.
+    private val hologramLayout = ConcurrentHashMap<UUID, List<Double>>()
+
+    private fun hologramIdsFor(npcId: UUID, count: Int): List<Int> {
+        val ids = hologramIds.computeIfAbsent(npcId) { java.util.Collections.synchronizedList(mutableListOf()) }
+        synchronized(ids) {
+            while (ids.size < count) ids.add(SpigotReflectionUtil.generateEntityId())
+            return ids.take(count)
+        }
+    }
+
+    private fun spawnHologram(player: Player, npc: NpcModel, version: ClientVersion) {
+        if (npc.hologram.isEmpty) {
+            hologramLayout.remove(npc.npcId)
+            return
+        }
+        val lines = npc.hologram.lines
+        val ids = hologramIdsFor(npc.npcId, lines.size)
+        val top = NpcHologramLayout.top(npc)
+        val layout = NpcHologramLayout.heights(top, lines.size, npc.hologram.offset)
+        hologramLayout[npc.npcId] = layout
+        lines.forEachIndexed { i, line ->
+            val id = ids[i]
+            send(player, WrapperPlayServerSpawnEntity(id, UUID.randomUUID(), EntityTypes.ARMOR_STAND, Location(npc.x, npc.y + layout[i], npc.z, 0f, 0f), 0f, 0, Vector3d.zero()))
+            send(player, WrapperPlayServerEntityMetadata(id, NpcMetadata.hologramLine(line.replace("{player}", player.name), version)))
+        }
+    }
+
+    private fun despawnHologram(player: Player, npcId: UUID) {
+        val ids = hologramIds[npcId] ?: return
+        val all = synchronized(ids) { ids.toIntArray() }
+        if (all.isNotEmpty()) send(player, WrapperPlayServerDestroyEntities(*all))
     }
 
     fun spawn(player: Player, npc: NpcModel) {
@@ -64,6 +103,7 @@ class NpcPackets(private val plugin: JavaPlugin, private val settings: NpcSettin
         send(player, WrapperPlayServerSpawnEntity(id, npc.npcId, npc.type, location, npc.yaw, 0, Vector3d.zero()))
         send(player, WrapperPlayServerEntityHeadLook(id, npc.yaw))
         sendAppearance(player, npc, version)
+        spawnHologram(player, npc, version)
     }
 
     /** Поворачивает голову и тело NPC к точке, только для одного игрока. */
@@ -76,6 +116,7 @@ class NpcPackets(private val plugin: JavaPlugin, private val settings: NpcSettin
     fun despawn(player: Player, npcId: UUID) {
         val version = PacketEvents.getAPI().playerManager.getClientVersion(player)
         send(player, WrapperPlayServerDestroyEntities(entityId(npcId)))
+        despawnHologram(player, npcId)
         send(player, WrapperPlayServerTeams(teamName(npcId), WrapperPlayServerTeams.TeamMode.REMOVE, Optional.empty<WrapperPlayServerTeams.ScoreBoardTeamInfo>()))
         removeFromTab(player, npcId, version)
     }
@@ -91,6 +132,7 @@ class NpcPackets(private val plugin: JavaPlugin, private val settings: NpcSettin
         }
         send(player, WrapperPlayServerEntityHeadLook(id, npc.yaw))
         sendAppearance(player, npc, version)
+        spawnHologram(player, npc, version)
         // До 1.19.3 запись скрыть нельзя, поэтому убираем её из списка игроков чуть позже, когда скин уже загружен.
         if (version.isOlderThan(ClientVersion.V_1_19_3)) {
             plugin.server.scheduler.runTaskLater(plugin, Runnable {
@@ -107,12 +149,15 @@ class NpcPackets(private val plugin: JavaPlugin, private val settings: NpcSettin
             if (item.type.isAir) null else Equipment(equipmentSlot(slot), SpigotConversionUtil.fromBukkitItemStack(item))
         }
         if (equipment.isNotEmpty()) send(player, WrapperPlayServerEntityEquipment(id, equipment))
-        val glow = npc.style.glow
-        if (glow != null && npc.has(NpcFlag.GLOWING)) {
+        val glow = npc.style.glow?.takeIf { npc.has(NpcFlag.GLOWING) }
+        // У NPC-игрока над головой есть ник профиля. Когда есть голограмма, он только мешает: прячем его командой.
+        val hideName = npc.type == EntityTypes.PLAYER && !npc.hologram.isEmpty
+        if (glow != null || hideName) {
             val info = WrapperPlayServerTeams.ScoreBoardTeamInfo(
                 Component.empty(), Component.empty(), Component.empty(),
-                WrapperPlayServerTeams.NameTagVisibility.ALWAYS, WrapperPlayServerTeams.CollisionRule.ALWAYS,
-                NamedTextColor.NAMES.value(glow.key), WrapperPlayServerTeams.OptionData.NONE,
+                if (hideName) WrapperPlayServerTeams.NameTagVisibility.NEVER else WrapperPlayServerTeams.NameTagVisibility.ALWAYS,
+                WrapperPlayServerTeams.CollisionRule.ALWAYS,
+                NamedTextColor.NAMES.value(glow?.key ?: "white"), WrapperPlayServerTeams.OptionData.NONE,
             )
             send(player, WrapperPlayServerTeams(teamName(npc.npcId), WrapperPlayServerTeams.TeamMode.CREATE, info, listOf(teamEntry(npc))))
         }
@@ -140,6 +185,12 @@ class NpcPackets(private val plugin: JavaPlugin, private val settings: NpcSettin
     /** Плавно перемещает NPC для одного игрока (падение). */
     fun teleport(player: Player, npcId: UUID, x: Double, y: Double, z: Double, yaw: Float, pitch: Float) {
         send(player, WrapperPlayServerEntityTeleport(entityId(npcId), Vector3d(x, y, z), yaw, pitch, false))
+        val layout = hologramLayout[npcId] ?: return
+        val ids = hologramIds[npcId] ?: return
+        layout.forEachIndexed { i, offset ->
+            val id = synchronized(ids) { ids.getOrNull(i) } ?: return@forEachIndexed
+            send(player, WrapperPlayServerEntityTeleport(id, Vector3d(x, y + offset, z), 0f, 0f, false))
+        }
     }
 
     private fun equipmentSlot(slot: NpcSlot): EquipmentSlot = when (slot) {
