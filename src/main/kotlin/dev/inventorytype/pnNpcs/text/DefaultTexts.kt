@@ -48,7 +48,7 @@ internal object DefaultTexts {
         "action-added" to "{prefix}Действие $GOOD{action} &fдобавлено NPC $GOOD{npc}&f.",
         "action-removed" to "{prefix}Действие №$GOOD{index} &fудалено.",
         "action-invalid" to "{prefix}Нет такого действия. Типы: $GRAY{types}",
-        "action-usage" to "{prefix}Использование: $GOOD/npc action <npc> add <тип> <значение> | list | remove <номер>",
+        "action-usage" to "{prefix}Использование: $GOOD/npc action <npc> add <тип> <значение> | list | remove <номер> | set <номер> click|permission|world|delay <значение>",
         "input-empty" to "{prefix}Пустое сообщение. Напишите значение в чат или «отмена».",
         "input-prompt" to "{prefix}$GOOD{title}&f: напишите значение в чат. $GRAY(сейчас: {current}, «отмена» чтобы выйти)",
         "input-cancelled" to "{prefix}Ввод отменён.",

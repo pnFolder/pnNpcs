@@ -125,7 +125,7 @@ class NpcCommand(
 
     private fun thirdArgument(sub: String?, args: Array<String>): List<String> = when (sub) {
         "type", "create" -> NpcTypes.names()
-        "action" -> listOf("add", "list", "remove")
+        "action" -> listOf("add", "list", "remove", "set")
         "shop" -> listOf("on", "off", "list", "clear", "add", "remove", "title", "template", "copy", "open")
         "glow" -> GlowColor.values().map { it.key } + "off"
         "pose" -> NpcPose.values().map { it.name.lowercase() }
