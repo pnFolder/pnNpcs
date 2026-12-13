@@ -57,13 +57,24 @@ class NpcClicks(
     private fun tooFast(player: Player, npcId: UUID): Boolean {
         val cooldown = npcs.get(npcId)?.cooldownMillis ?: settings.clickCooldownMillis
         val now = System.currentTimeMillis()
-        val previous = lastClick.put(player.uniqueId to npcId, now) ?: return false
-        return now - previous < cooldown
+        val key = player.uniqueId to npcId
+        val previous = lastClick[key]
+        // Отклонённый клик паузу не продлевает: иначе непрерывное кликанье блокировало бы NPC насовсем.
+        if (previous != null && now - previous < cooldown) return true
+        lastClick[key] = now
+        return false
     }
 
     private fun handle(player: Player, npcId: UUID, right: Boolean) {
         if (!player.isOnline) return
         val npc = npcs.get(npcId) ?: return
+        // Клиент может прислать клик по NPC с любого расстояния: проверяем, что игрок рядом.
+        val location = player.location
+        if (!location.world.name.equals(npc.world, ignoreCase = true)) return
+        val dx = location.x - npc.x
+        val dy = location.y - npc.y
+        val dz = location.z - npc.z
+        if (dx * dx + dy * dy + dz * dz > MAX_CLICK_DISTANCE * MAX_CLICK_DISTANCE) return
         if (editMode.isEditing(player.uniqueId) && player.hasPermission("pnnpcs.admin")) return openEditor(player, npcId)
         val permission = npc.permission
         if (permission != null && !player.hasPermission(permission)) {
@@ -73,5 +84,9 @@ class NpcClicks(
         runner.run(player, npc, right)
         apiClick(npc, player, right)
         if (npc.shop.ready) NpcShopWindow.open(player, npc)
+    }
+
+    private companion object {
+        const val MAX_CLICK_DISTANCE = 8.0
     }
 }
