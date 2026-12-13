@@ -59,7 +59,8 @@ abstract class CommandGroup(context: CommandContext) {
     protected fun lookup(name: String): UUID? {
         val online = org.bukkit.Bukkit.getPlayerExact(name)
         if (online != null) return online.uniqueId
-        val offline = org.bukkit.Bukkit.getOfflinePlayer(name)
+        // Только кэш: getOfflinePlayer(String) для незнакомого ника блокирует основной поток запросом в Mojang.
+        val offline = org.bukkit.Bukkit.getOfflinePlayerIfCached(name) ?: return null
         return if (offline.hasPlayedBefore()) offline.uniqueId else null
     }
 }
